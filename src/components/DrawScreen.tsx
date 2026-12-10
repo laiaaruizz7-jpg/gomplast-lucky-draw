@@ -65,7 +65,7 @@ export function DrawScreen({
         <section className="wheel-stage" aria-label="Zona del sorteo">
           <div className="draw-status">
             <span className="section-eyebrow">
-              {isComplete ? "TODOS LOS PREMIOS ENTREGADOS" : "LA SUERTE ESTÁ EN EL AIRE"}
+              {isComplete ? "TODOS LOS PREMIOS ENTREGADOS" : ""}
             </span>
             <h2>
               {isComplete
@@ -102,11 +102,11 @@ export function DrawScreen({
                 onSpin={onSpin}
                 disabled={isSpinning}
               />
-              <p className="spin-status" id="spin-status" aria-live="polite">
-                {isSpinning
-                  ? "La ruleta está eligiendo al próximo ganador…"
-                  : "Pulsa el regalo del centro para empezar"}
-              </p>
+              {isSpinning && (
+                <p className="spin-status" id="spin-status" aria-live="polite">
+                  La ruleta está eligiendo al próximo ganador…
+                </p>
+              )}
             </>
           )}
         </section>
