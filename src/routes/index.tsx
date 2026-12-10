@@ -67,6 +67,26 @@ function GomplastLuckyDraw() {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    // A shared URL takes priority over this device's local saved state.
+    const sharedNames = new URLSearchParams(window.location.search).get("participants");
+    if (sharedNames) {
+      try {
+        const parsed: unknown = JSON.parse(sharedNames);
+        if (Array.isArray(parsed) && parsed.every((name) => typeof name === "string")) {
+          const analysis = analyseParticipants(parsed.join("\n"));
+          if (analysis.names.length >= 2 && analysis.duplicates.length === 0) {
+            const sharedRaffle = prepareRaffle(EMPTY_RAFFLE, analysis.names);
+            setRaffle(sharedRaffle);
+            setDraft(analysis.names.join("\n"));
+            setIsReady(true);
+            return;
+          }
+        }
+      } catch {
+        // Ignore malformed shared links and fall back to the local saved state.
+      }
+    }
+
     let restored: RaffleState | null = null;
     try {
       restored = loadRaffleState(window.localStorage.getItem(STORAGE_KEY));
@@ -143,6 +163,11 @@ function GomplastLuckyDraw() {
     }
 
     setRaffle((previous) => prepareRaffle(previous, analysis.names));
+    // Keep participant names in the URL so sharing this address opens the
+    // configured draw on another device, without relying on localStorage.
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.set("participants", JSON.stringify(analysis.names));
+    window.history.replaceState({}, "", shareUrl);
     setFormError(null);
     setRotation(0);
     setCurrentWinner(null);
