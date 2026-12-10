@@ -595,12 +595,36 @@
 }
 
 .draw-header > h1 {
+  position: relative;
   margin: 0;
-  color: var(--brand-cream);
+  color: #fff;
   font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 400;
+  font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: 0.035em;
   text-align: center;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.45), 0 0 22px rgba(190, 225, 255, 0.38);
+}
+
+.draw-header > h1::before,
+.draw-header > h1::after {
+  position: absolute;
+  top: 50%;
+  color: var(--brand-sky-light);
+  font-size: 0.8em;
+  text-shadow: 0 0 10px rgba(210, 235, 255, 0.75);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.draw-header > h1::before {
+  content: "❄";
+  left: -1.35em;
+}
+
+.draw-header > h1::after {
+  content: "❄";
+  right: -1.35em;
 }
 
 .header-actions {
@@ -1262,7 +1286,7 @@
   .draw-header > h1 {
     order: 3;
     width: 100%;
-    font-size: 1.15rem;
+    font-size: 1.45rem;
     text-align: left;
   }
 
