@@ -17,6 +17,8 @@ interface RaffleWheelProps {
   rotation: number;
   isSpinning: boolean;
   spinDuration: number;
+  onSpin: () => void;
+  disabled: boolean;
 }
 
 function pointAt(radius: number, angle: number) {
@@ -66,7 +68,7 @@ function WheelLabel({ name, index, count }: { name: string; index: number; count
   );
 }
 
-export function RaffleWheel({ participants, rotation, isSpinning, spinDuration }: RaffleWheelProps) {
+export function RaffleWheel({ participants, rotation, isSpinning, spinDuration, onSpin, disabled }: RaffleWheelProps) {
   const count = participants.length;
   const segmentAngle = count > 0 ? 360 / count : 360;
   const rotorStyle: CSSProperties = {
@@ -142,9 +144,20 @@ export function RaffleWheel({ participants, rotation, isSpinning, spinDuration }
         </svg>
       </div>
 
-      <div className="wheel-hub" aria-hidden="true">
-        <Gift size={34} strokeWidth={1.8} />
-      </div>
+      <button
+        type="button"
+        className="wheel-hub"
+        onClick={onSpin}
+        disabled={disabled}
+        aria-label={isSpinning ? "La ruleta está girando" : "Iniciar sorteo"}
+        title={isSpinning ? "La ruleta está girando" : "Pulsa para girar"}
+      >
+        {isSpinning ? (
+          <span className="wheel-hub-spinner" aria-hidden="true" />
+        ) : (
+          <Gift size={34} strokeWidth={1.8} aria-hidden="true" />
+        )}
+      </button>
       {count === 1 && <div className="wheel-single-name">{participants[0]}</div>}
     </div>
   );
