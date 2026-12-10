@@ -1,5 +1,6 @@
 import {
   Expand,
+  Gift,
   Minimize,
   Pencil,
   RotateCcw,
@@ -111,14 +112,14 @@ export function DrawScreen({
           ) : (
             <>
               <div className="wheel-scene">
-              <RaffleWheel
-                participants={raffle.remaining}
-                rotation={rotation}
-                isSpinning={isSpinning}
-                spinDuration={spinDuration}
-                onSpin={onSpin}
-                disabled={isSpinning || countdown !== null}
-              />
+                <RaffleWheel
+                  participants={raffle.remaining}
+                  rotation={rotation}
+                  isSpinning={isSpinning}
+                  spinDuration={spinDuration}
+                  onSpin={onSpin}
+                  disabled={isSpinning || countdown !== null}
+                />
               </div>
               {countdown !== null && (
                 <div className="countdown-overlay" role="status" aria-live="assertive">
@@ -137,7 +138,6 @@ export function DrawScreen({
         <aside className="history-panel" aria-labelledby="history-title">
           <div className="history-heading">
             <div>
-              <span className="section-eyebrow">EL PALMARÉS</span>
               <h2 id="history-title">Ganadores</h2>
             </div>
             <span className="history-total"><strong>{String(raffle.winners.length).padStart(2, "0")}</strong><small>PREMIOS</small></span>
@@ -155,7 +155,7 @@ export function DrawScreen({
                 <li key={winner}>
                   <span className="winner-rank">{String(index + 1).padStart(2, "0")}</span>
                   <span className="winner-list-name">{winner}</span>
-                  <span className="winner-award">{index === 0 ? "★" : "✓"}</span>
+                  <span className="winner-award" aria-label="Premio entregado"><Gift size={17} strokeWidth={2} /></span>
                 </li>
               ))}
             </ol>
