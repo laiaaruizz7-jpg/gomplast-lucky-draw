@@ -1617,3 +1617,16 @@
 .header-actions .sound-toggle svg {
   flex: 0 0 auto;
 }
+
+
+/* Compact add-new-raffle control */
+.header-actions .new-raffle-button {
+  width: 42px;
+  min-width: 42px;
+  padding: 0;
+  justify-content: center;
+  color: var(--brand-orange-light);
+}
+.header-actions .new-raffle-button svg {
+  flex: 0 0 auto;
+}
