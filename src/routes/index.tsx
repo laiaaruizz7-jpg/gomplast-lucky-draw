@@ -158,10 +158,9 @@ function GomplastLuckyDraw() {
 
 
   function getAudioContext() {
-    if (!soundEnabled) return null;
     try {
       if (!audioContext.current || audioContext.current.state === "closed") {
-        const AudioContextClass = window.AudioContext;
+        const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (!AudioContextClass) return null;
         audioContext.current = new AudioContextClass();
       }
@@ -172,6 +171,7 @@ function GomplastLuckyDraw() {
   }
 
   function playTone(frequency: number, duration = 0.12, type: OscillatorType = "sine") {
+    if (!soundEnabled) return;
     const context = getAudioContext();
     if (!context) return;
     const play = () => {
@@ -181,7 +181,7 @@ function GomplastLuckyDraw() {
         oscillator.type = type;
         oscillator.frequency.setValueAtTime(frequency, context.currentTime);
         gain.gain.setValueAtTime(0.0001, context.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.28, context.currentTime + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
         oscillator.connect(gain);
         gain.connect(context.destination);
@@ -194,6 +194,38 @@ function GomplastLuckyDraw() {
     if (context.state === "suspended") void context.resume().then(play).catch(() => undefined);
     else play();
   }
+  function toggleSound() {
+    if (soundEnabled) {
+      setSoundEnabled(false);
+      return;
+    }
+    setSoundEnabled(true);
+    const context = getAudioContext();
+    if (!context) {
+      showNotice("Este navegador no permite reproducir sonido. Prueba en Chrome o Edge.");
+      return;
+    }
+    const playTestTone = () => {
+      try {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(880, context.currentTime);
+        gain.gain.setValueAtTime(0.0001, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.25, context.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.28);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.3);
+      } catch {
+        showNotice("No se ha podido iniciar el audio en este navegador.");
+      }
+    };
+    if (context.state === "suspended") void context.resume().then(playTestTone).catch(() => showNotice("El navegador ha bloqueado el audio."));
+    else playTestTone();
+  }
+
   function playWinSound() {
     if (!soundEnabled) return;
     [523, 659, 784, 1047].forEach((frequency, index) => {
@@ -306,7 +338,7 @@ function GomplastLuckyDraw() {
           isFullscreen={isFullscreen}
           countdown={countdown}
           soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((value) => !value)}
+          onToggleSound={toggleSound}
           onSpin={handleSpin}
           onEdit={handleEdit}
           onReset={() => setResetOpen(true)}
