@@ -3,6 +3,7 @@
  * Colors, gradients, shadows, typography and motion live here so every screen
  * shares the same premium company-event identity.
  */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -17,8 +18,8 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
-  --font-sans: "Manrope", sans-serif;
-  --font-display: "DM Serif Display", Georgia, serif;
+  --font-sans: "Open Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -239,6 +240,7 @@
 
 .brand-name {
   color: var(--brand-cream);
+  font-family: var(--font-display);
   font-size: 1.16rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -259,6 +261,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   cursor: pointer;
+  font-family: var(--font-display);
   font-weight: 800;
   gap: 10px;
   line-height: 1.1;
@@ -454,6 +457,7 @@
 .history-heading h2 {
   margin: 7px 0 0;
   color: var(--brand-cream);
+  font-family: var(--font-display);
   font-size: 1.55rem;
   letter-spacing: -0.025em;
 }
@@ -636,6 +640,7 @@
 .draw-status h2 {
   margin: 5px 0 0;
   color: var(--brand-cream);
+  font-family: var(--font-display);
   font-size: clamp(1.3rem, 2.1vw, 2rem);
   letter-spacing: -0.035em;
 }
@@ -664,7 +669,7 @@
 }
 
 .wheel-label {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -1054,6 +1059,7 @@
 
 .confirm-card h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.45rem;
 }
 
