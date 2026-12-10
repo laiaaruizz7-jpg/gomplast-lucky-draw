@@ -1,7 +1,6 @@
 import {
   Award,
   Expand,
-  LoaderCircle,
   Minimize,
   Pencil,
   RotateCcw,
@@ -100,25 +99,13 @@ export function DrawScreen({
                 rotation={rotation}
                 isSpinning={isSpinning}
                 spinDuration={spinDuration}
-              />
-              <EventButton
-                size="large"
-                className="spin-button"
-                onClick={onSpin}
+                onSpin={onSpin}
                 disabled={isSpinning}
-                aria-describedby="spin-status"
-              >
-                {isSpinning ? (
-                  <LoaderCircle className="spin-icon" size={25} aria-hidden="true" />
-                ) : (
-                  <Sparkles size={24} aria-hidden="true" />
-                )}
-                {isSpinning ? "GIRANDO..." : "GIRAR RULETA"}
-              </EventButton>
+              />
               <p className="spin-status" id="spin-status" aria-live="polite">
                 {isSpinning
                   ? "La ruleta está eligiendo al próximo ganador…"
-                  : "Pulsa el botón y que empiece la celebración"}
+                  : "Pulsa el regalo del centro para empezar"}
               </p>
             </>
           )}
