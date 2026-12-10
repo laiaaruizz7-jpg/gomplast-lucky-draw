@@ -1,15 +1,14 @@
-import { Sparkles } from "lucide-react";
-
-import { COMPANY_NAME, EVENT_SUBTITLE } from "@/config/event";
+import { EVENT_SUBTITLE } from "@/config/event";
 
 export function Brand() {
   return (
-    <div className="brand" aria-label={`${COMPANY_NAME}, ${EVENT_SUBTITLE}`}>
-      <span className="brand-mark" aria-hidden="true">
-        <Sparkles size={18} strokeWidth={2.2} />
-      </span>
+    <div className="brand" aria-label={`Gomplast, ${EVENT_SUBTITLE}`}>
+      <img
+        className="brand-logo"
+        src="/Gomplast%20B.%20ES..png"
+        alt="Gomplast"
+      />
       <span className="brand-copy">
-        <span className="brand-name">{COMPANY_NAME}</span>
         <span className="brand-subtitle">{EVENT_SUBTITLE}</span>
       </span>
     </div>
