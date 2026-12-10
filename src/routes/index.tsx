@@ -22,7 +22,7 @@ import {
   type RaffleState,
 } from "@/lib/raffle";
 
-const STORAGE_KEY = "gomplast-lucky-draw-v1";
+const STORAGE_KEY = "gomplast-lucky-draw-v2";
 const DEFAULT_PARTICIPANTS = [
   "Baena", "Pere", "Elena", "Óscar", "Miguel", "Juanjo", "Xavi", "Luis Alberto",
   "Bafode", "Alejandro", "Didac", "Bassi", "Laia", "Marc", "Alain", "Dani",
