@@ -219,6 +219,33 @@ function GomplastLuckyDraw() {
     }
   }
 
+  function scheduleTone(
+    context: AudioContext,
+    frequency: number,
+    duration = 0.12,
+    type: OscillatorType = "sine",
+    volume = 0.22,
+  ) {
+    try {
+      const now = context.currentTime;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+      gain.gain.setValueAtTime(volume, now + Math.max(0.04, duration * 0.55));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      // Programar el sonido inmediatamente, incluso si resume() aún está pendiente.
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.03);
+    } catch {
+      // El sorteo continúa aunque el navegador no permita reproducir audio.
+    }
+  }
+
   function playTone(
     frequency: number,
     duration = 0.12,
@@ -229,63 +256,29 @@ function GomplastLuckyDraw() {
     const context = getAudioContext();
     if (!context) return;
 
-    const play = () => {
-      try {
-        const now = context.currentTime;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = type;
-        oscillator.frequency.setValueAtTime(frequency, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
-        gain.gain.setValueAtTime(volume, now + Math.max(0.04, duration * 0.55));
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(now);
-        oscillator.stop(now + duration + 0.03);
-      } catch {
-        // El sorteo continúa aunque el navegador no permita reproducir audio.
-      }
-    };
-
     if (context.state === "suspended") {
-      void context.resume().then(play).catch(() => undefined);
-    } else {
-      play();
+      // resume() se solicita y el nodo se programa sin esperar la promesa.
+      void context.resume().catch(() => undefined);
     }
+    scheduleTone(context, frequency, duration, type, volume);
   }
 
   function unlockAudioFromGesture() {
     const context = getAudioContext();
     if (!context) {
-      showNotice("Este navegador no permite reproducir sonido. Prueba a abrir el sorteo en Safari o Chrome actualizado.");
+      showNotice("No se ha podido iniciar el audio. Comprueba que estás usando Safari o Chrome actualizado.");
       return false;
     }
 
-    // Reanudar y emitir un tono de prueba desde el propio gesto del usuario.
     try {
-      const resumePromise = context.state === "suspended" ? context.resume() : Promise.resolve();
-      void resumePromise.then(() => {
-        if (context.state !== "running") {
-          showNotice("El navegador ha bloqueado el audio. Comprueba el volumen y vuelve a activar el sonido.");
-          return;
-        }
-        const now = context.currentTime;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(880, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.2, now + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(now);
-        oscillator.stop(now + 0.34);
-      }).catch(() => {
-        showNotice("No se ha podido activar el audio. Comprueba el volumen del dispositivo.");
-      });
+      // En iOS, tanto resume() como el inicio del oscilador deben ejecutarse
+      // directamente dentro del gesto de toque/clic, sin esperar una promesa.
+      if (context.state === "suspended") {
+        void context.resume().catch(() => {
+          showNotice("El navegador ha bloqueado el audio. Comprueba los ajustes de sonido y vuelve a probar.");
+        });
+      }
+      scheduleTone(context, 880, 0.32, "sine", 0.24);
       return true;
     } catch {
       showNotice("No se ha podido activar el audio en este navegador.");
