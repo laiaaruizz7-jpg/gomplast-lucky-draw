@@ -5,7 +5,7 @@ export function Brand() {
     <div className="brand" aria-label={`Gomplast, ${EVENT_SUBTITLE}`}>
       <img
         className="brand-logo"
-        src="/Dise%C3%B1o%20sin%20t%C3%ADtulo%20(3).png"
+        src="/Gomplast%20B.%20ES..png"
         alt="Gomplast"
       />
       <span className="brand-copy">
