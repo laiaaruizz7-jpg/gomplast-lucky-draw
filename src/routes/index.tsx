@@ -63,6 +63,7 @@ function GomplastLuckyDraw() {
   const spinTimer = useRef<number | null>(null);
   const countdownTimer = useRef<number | null>(null);
   const noticeTimer = useRef<number | null>(null);
+  const audioContext = useRef<AudioContext | null>(null);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -102,6 +103,7 @@ function GomplastLuckyDraw() {
       if (spinTimer.current !== null) window.clearTimeout(spinTimer.current);
       if (countdownTimer.current !== null) window.clearTimeout(countdownTimer.current);
       if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
+      if (audioContext.current && audioContext.current.state !== "closed") void audioContext.current.close();
     };
   }, []);
 
@@ -155,29 +157,43 @@ function GomplastLuckyDraw() {
   }
 
 
-  function playTone(frequency: number, duration = 0.12, type: OscillatorType = "sine") {
-    if (!soundEnabled) return;
+  function getAudioContext() {
+    if (!soundEnabled) return null;
     try {
-      const AudioContextClass = window.AudioContext;
-      if (!AudioContextClass) return;
-      const context = new AudioContextClass();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = type;
-      oscillator.frequency.setValueAtTime(frequency, context.currentTime);
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + duration + 0.02);
-      oscillator.onended = () => void context.close();
+      if (!audioContext.current || audioContext.current.state === "closed") {
+        const AudioContextClass = window.AudioContext;
+        if (!AudioContextClass) return null;
+        audioContext.current = new AudioContextClass();
+      }
+      return audioContext.current;
     } catch {
-      // Audio is optional; the draw continues if the browser blocks it.
+      return null;
     }
   }
 
+  function playTone(frequency: number, duration = 0.12, type: OscillatorType = "sine") {
+    const context = getAudioContext();
+    if (!context) return;
+    const play = () => {
+      try {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+        gain.gain.setValueAtTime(0.0001, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + duration + 0.02);
+      } catch {
+        // Audio is optional; the draw continues if the browser blocks it.
+      }
+    };
+    if (context.state === "suspended") void context.resume().then(play).catch(() => undefined);
+    else play();
+  }
   function playWinSound() {
     if (!soundEnabled) return;
     [523, 659, 784, 1047].forEach((frequency, index) => {
@@ -216,6 +232,9 @@ function GomplastLuckyDraw() {
     if (spinLock.current || isSpinning || countdown !== null || raffle.remaining.length === 0) return;
 
     spinLock.current = true;
+    // Unlock audio directly from the wheel click before countdown timers begin.
+    const context = getAudioContext();
+    if (context?.state === "suspended") void context.resume().catch(() => undefined);
     setCountdown(3);
     playTone(660, 0.12, "triangle");
 
