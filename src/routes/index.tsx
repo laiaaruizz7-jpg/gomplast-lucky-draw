@@ -52,6 +52,9 @@ function GomplastLuckyDraw() {
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [presentationMode, setPresentationMode] = useState(false);
   const [spinDuration, setSpinDuration] = useState(7200);
   const [currentWinner, setCurrentWinner] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
@@ -59,6 +62,7 @@ function GomplastLuckyDraw() {
   const [notice, setNotice] = useState<string | null>(null);
   const spinLock = useRef(false);
   const spinTimer = useRef<number | null>(null);
+  const countdownTimer = useRef<number | null>(null);
   const noticeTimer = useRef<number | null>(null);
   const reducedMotion = useReducedMotion();
 
@@ -97,6 +101,7 @@ function GomplastLuckyDraw() {
   useEffect(() => {
     return () => {
       if (spinTimer.current !== null) window.clearTimeout(spinTimer.current);
+      if (countdownTimer.current !== null) window.clearTimeout(countdownTimer.current);
       if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
     };
   }, []);
@@ -150,26 +155,53 @@ function GomplastLuckyDraw() {
     window.scrollTo(0, 0);
   }
 
-  function handleSpin() {
-    if (spinLock.current || isSpinning || raffle.remaining.length === 0) return;
 
-    spinLock.current = true;
-    setIsSpinning(true);
+  function playTone(frequency: number, duration = 0.12, type: OscillatorType = "sine") {
+    if (!soundEnabled) return;
+    try {
+      const AudioContextClass = window.AudioContext;
+      if (!AudioContextClass) return;
+      const context = new AudioContextClass();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+      gain.gain.setValueAtTime(0.0001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + duration + 0.02);
+      oscillator.onended = () => void context.close();
+    } catch {
+      // Audio is optional; the draw continues if the browser blocks it.
+    }
+  }
 
+  function playWinSound() {
+    if (!soundEnabled) return;
+    [523, 659, 784, 1047].forEach((frequency, index) => {
+      window.setTimeout(() => playTone(frequency, 0.22, "triangle"), index * 115);
+    });
+  }
+
+  function startWheelSpin() {
     const selectedIndex = getRandomIndex(raffle.remaining.length);
     const winner = raffle.remaining[selectedIndex];
     if (!winner) {
       spinLock.current = false;
-      setIsSpinning(false);
+      setCountdown(null);
       return;
     }
 
     const duration = reducedMotion ? 250 : 7200;
     const fullTurns = reducedMotion ? 0 : 6 + getRandomIndex(3);
     const target = getSpinTarget(rotation, selectedIndex, raffle.remaining.length, fullTurns);
-
+    setIsSpinning(true);
     setSpinDuration(duration);
     setRotation(target);
+    playTone(220, 0.35, "sawtooth");
 
     spinTimer.current = window.setTimeout(() => {
       setRaffle((previous) => applyWinner(previous, winner));
@@ -177,7 +209,32 @@ function GomplastLuckyDraw() {
       setIsSpinning(false);
       spinLock.current = false;
       spinTimer.current = null;
+      playWinSound();
     }, duration);
+  }
+
+  function handleSpin() {
+    if (spinLock.current || isSpinning || countdown !== null || raffle.remaining.length === 0) return;
+
+    spinLock.current = true;
+    setCountdown(3);
+    playTone(660, 0.12, "triangle");
+
+    let count = 3;
+    const tick = () => {
+      count -= 1;
+      if (count > 0) {
+        setCountdown(count);
+        playTone(count === 2 ? 587 : 784, 0.14, "triangle");
+        countdownTimer.current = window.setTimeout(tick, 850);
+      } else {
+        setCountdown(null);
+        playTone(880, 0.18, "triangle");
+        startWheelSpin();
+        countdownTimer.current = null;
+      }
+    };
+    countdownTimer.current = window.setTimeout(tick, 850);
   }
 
   function handleReset() {
