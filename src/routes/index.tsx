@@ -31,12 +31,12 @@ const DEFAULT_PARTICIPANTS = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Gomplast Lucky Draw | Sorteo de Navidad" },
+      { title: "Gomplast Lucky Draw | Ruleta de Navidad" },
       {
         name: "description",
         content: "Ruleta navideña de Gomplast para el sorteo de premios de la cena de empresa.",
       },
-      { property: "og:title", content: "Gomplast Lucky Draw | Sorteo de Navidad" },
+      { property: "og:title", content: "Gomplast Lucky Draw | Ruleta de Navidad" },
       {
         property: "og:description",
         content: "Una ruleta festiva para celebrar los premios de la cena de empresa Gomplast.",
