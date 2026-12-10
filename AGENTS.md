@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- The Gomplast raffle is a client-only, single-route event tool with browser-local persistence; keep it free of backend and account dependencies so it works immediately at the event.

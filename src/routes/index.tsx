@@ -1,23 +1,264 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Expand, Minimize, ShieldAlert } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { Brand } from "@/components/Brand";
+import { DrawScreen } from "@/components/DrawScreen";
+import { EventButton } from "@/components/EventButton";
+import { ResetDialog } from "@/components/ResetDialog";
+import { SetupScreen } from "@/components/SetupScreen";
+import { WinnerDialog } from "@/components/WinnerDialog";
+import { EVENT_TITLE } from "@/config/event";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import {
+  EMPTY_RAFFLE,
+  analyseParticipants,
+  applyWinner,
+  getRandomIndex,
+  getSpinTarget,
+  loadRaffleState,
+  prepareRaffle,
+  resetRaffle,
+  type RaffleState,
+} from "@/lib/raffle";
+
+const STORAGE_KEY = "gomplast-lucky-draw-v1";
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Gomplast Lucky Draw | Sorteo de Navidad" },
+      {
+        name: "description",
+        content: "Ruleta navideña de Gomplast para el sorteo de premios de la cena de empresa.",
+      },
+      { property: "og:title", content: "Gomplast Lucky Draw | Sorteo de Navidad" },
+      {
+        property: "og:description",
+        content: "Una ruleta festiva para celebrar los premios de la cena de empresa Gomplast.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: GomplastLuckyDraw,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function GomplastLuckyDraw() {
+  const [raffle, setRaffle] = useState<RaffleState>(EMPTY_RAFFLE);
+  const [draft, setDraft] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isReady, setIsReady] = useState(false);
+  const [storageAvailable, setStorageAvailable] = useState(true);
+  const [rotation, setRotation] = useState(0);
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [spinDuration, setSpinDuration] = useState(5200);
+  const [currentWinner, setCurrentWinner] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const spinLock = useRef(false);
+  const spinTimer = useRef<number | null>(null);
+  const noticeTimer = useRef<number | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    let restored: RaffleState | null = null;
+    try {
+      restored = loadRaffleState(window.localStorage.getItem(STORAGE_KEY));
+    } catch {
+      setStorageAvailable(false);
+    }
+
+    if (restored) {
+      setRaffle(restored);
+      setDraft(restored.participants.join("\n"));
+    }
+    setIsReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isReady || raffle.participants.length === 0) return;
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(raffle));
+      setStorageAvailable(true);
+    } catch {
+      setStorageAvailable(false);
+    }
+  }, [isReady, raffle]);
+
+  useEffect(() => {
+    const updateFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", updateFullscreen);
+    return () => document.removeEventListener("fullscreenchange", updateFullscreen);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (spinTimer.current !== null) window.clearTimeout(spinTimer.current);
+      if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
+    };
+  }, []);
+
+  function showNotice(message: string) {
+    setNotice(message);
+    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setNotice(null), 4500);
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        showNotice("La pantalla completa no está disponible en este navegador.");
+      }
+    } catch {
+      showNotice("No se ha podido activar la pantalla completa. Puedes continuar en esta ventana.");
+    }
+  }
+
+  function handlePrepare() {
+    const analysis = analyseParticipants(draft);
+    if (analysis.names.length < 2) {
+      setFormError("Escribe al menos 2 nombres, uno por línea.");
+      return;
+    }
+    if (analysis.duplicates.length > 0) {
+      setFormError(
+        `Hay nombres repetidos (sin distinguir mayúsculas y minúsculas): ${analysis.duplicates
+          .map((name) => `«${name}»`)
+          .join(", ")}. Cada participante debe aparecer una sola vez.`,
+      );
+      return;
+    }
+
+    setRaffle((previous) => prepareRaffle(previous, analysis.names));
+    setFormError(null);
+    setRotation(0);
+    setCurrentWinner(null);
+    window.scrollTo(0, 0);
+  }
+
+  function handleEdit() {
+    setDraft(raffle.participants.join("\n"));
+    setFormError(null);
+    setRaffle((previous) => ({ ...previous, view: "setup" }));
+    window.scrollTo(0, 0);
+  }
+
+  function handleSpin() {
+    if (spinLock.current || isSpinning || raffle.remaining.length === 0) return;
+
+    spinLock.current = true;
+    setIsSpinning(true);
+
+    const selectedIndex = getRandomIndex(raffle.remaining.length);
+    const winner = raffle.remaining[selectedIndex];
+    if (!winner) {
+      spinLock.current = false;
+      setIsSpinning(false);
+      return;
+    }
+
+    const duration = reducedMotion ? 250 : 5200;
+    const fullTurns = reducedMotion ? 0 : 6 + getRandomIndex(3);
+    const target = getSpinTarget(rotation, selectedIndex, raffle.remaining.length, fullTurns);
+
+    setSpinDuration(duration);
+    setRotation(target);
+
+    spinTimer.current = window.setTimeout(() => {
+      setRaffle((previous) => applyWinner(previous, winner));
+      setCurrentWinner(winner);
+      setIsSpinning(false);
+      spinLock.current = false;
+      spinTimer.current = null;
+    }, duration);
+  }
+
+  function handleReset() {
+    setRaffle((previous) => resetRaffle(previous));
+    setRotation(0);
+    setCurrentWinner(null);
+    setResetOpen(false);
+  }
+
+  const fullscreenControl = (
+    <EventButton variant="ghost" size="small" onClick={toggleFullscreen}>
+      {isFullscreen ? <Minimize size={17} /> : <Expand size={17} />}
+      {isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+    </EventButton>
+  );
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="app-shell">
+      <div className="ambient-glow ambient-glow-one" aria-hidden="true" />
+      <div className="ambient-glow ambient-glow-two" aria-hidden="true" />
+      <div className="festive-specks" aria-hidden="true" />
+
+      {!isReady ? (
+        <main className="loading-screen">
+          <Brand />
+          <p>Preparando el sorteo…</p>
+        </main>
+      ) : raffle.view === "setup" ? (
+        <SetupScreen
+          draft={draft}
+          error={formError}
+          winnerCount={raffle.winners.length}
+          isEditing={raffle.participants.length > 0}
+          onDraftChange={(value) => {
+            setDraft(value);
+            if (formError) setFormError(null);
+          }}
+          onPrepare={handlePrepare}
+          onCancelEdit={() => {
+            setRaffle((previous) => ({ ...previous, view: "draw" }));
+            window.scrollTo(0, 0);
+          }}
+          fullscreenControl={fullscreenControl}
+        />
+      ) : (
+        <DrawScreen
+          raffle={raffle}
+          rotation={rotation}
+          isSpinning={isSpinning}
+          spinDuration={spinDuration}
+          isFullscreen={isFullscreen}
+          onSpin={handleSpin}
+          onEdit={handleEdit}
+          onReset={() => setResetOpen(true)}
+          onFullscreen={toggleFullscreen}
+        />
+      )}
+
+      {currentWinner && (
+        <WinnerDialog
+          winner={currentWinner}
+          prizeNumber={raffle.winners.indexOf(currentWinner) + 1}
+          remainingCount={raffle.remaining.length}
+          onDismiss={() => setCurrentWinner(null)}
+        />
+      )}
+
+      <ResetDialog open={resetOpen} onOpenChange={setResetOpen} onConfirm={handleReset} />
+
+      {!storageAvailable && (
+        <div className="storage-notice" role="status">
+          <ShieldAlert size={17} aria-hidden="true" />
+          El almacenamiento no está disponible: el progreso solo se conservará en esta pestaña.
+        </div>
+      )}
+
+      {notice && (
+        <div className="app-toast" role="status">
+          {notice}
+        </div>
+      )}
     </div>
   );
 }
