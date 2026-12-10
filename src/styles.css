@@ -647,7 +647,7 @@
 
 .wheel-shell {
   position: relative;
-  width: min(55vh, 49vw, 590px);
+  width: min(62vh, 55vw, 680px);
   min-width: 310px;
   aspect-ratio: 1;
   filter: drop-shadow(var(--shadow-wheel));
@@ -724,15 +724,30 @@
   box-shadow: 0 5px 20px oklch(0.08 0.03 265 / 45%);
   color: var(--brand-cream);
   transform: translate(-50%, -50%);
-  pointer-events: none;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
-.spin-button {
-  min-width: min(320px, 82vw);
-  min-height: 62px;
-  margin-top: 16px;
-  font-size: 1.08rem;
-  letter-spacing: 0.08em;
+.wheel-hub:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: 0 0 0 7px oklch(0.746 0.116 235.5 / 12%), 0 5px 24px oklch(0.08 0.03 265 / 55%);
+}
+
+.wheel-hub:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.wheel-hub:disabled {
+  cursor: wait;
+}
+
+.wheel-hub-spinner {
+  width: 42%;
+  aspect-ratio: 1;
+  border: 3px solid oklch(0.975 0.018 88 / 35%);
+  border-top-color: var(--brand-orange);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
 }
 
 .spin-icon {
@@ -1190,7 +1205,7 @@
   }
 
   .wheel-shell {
-    width: min(48vh, 42vw, 480px);
+    width: min(55vh, 48vw, 540px);
     min-width: 280px;
   }
 
@@ -1340,7 +1355,7 @@
   }
 
   .wheel-shell {
-    width: min(92vw, 500px);
+    width: min(96vw, 560px);
     min-width: 280px;
   }
 
@@ -1411,7 +1426,7 @@
   }
 
   .wheel-shell {
-    width: min(52vh, 47vw, 510px);
+    width: min(58vh, 52vw, 560px);
   }
 
   .draw-status {
