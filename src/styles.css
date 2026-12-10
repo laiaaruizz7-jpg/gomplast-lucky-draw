@@ -1488,15 +1488,18 @@
   80% { opacity: 1; transform: scale(0.96); }
   100% { opacity: 0; transform: scale(0.78); }
 }
-.presentation-mode .header-actions .admin-control {
-  display: none;
-}
-.presentation-mode .draw-header {
-  border-bottom-color: transparent;
-}
-.presentation-mode .history-panel {
-  border-color: oklch(0.9 0.05 233 / 23%);
-}
 @media (max-width: 600px) {
   .countdown-overlay span { font-size: 45vw; }
+}
+
+
+/* Compact sound toggle in the draw header */
+.header-actions .sound-toggle {
+  width: 42px;
+  min-width: 42px;
+  padding: 0;
+  justify-content: center;
+}
+.header-actions .sound-toggle svg {
+  flex: 0 0 auto;
 }
