@@ -129,12 +129,10 @@ export function SetupScreen({
               <ShieldCheck size={16} aria-hidden="true" />
               Los datos se guardan solo en este dispositivo
             </span>
-            {isEditing && (
-              <button type="button" className="text-button" onClick={onCancelEdit}>
-                <ArrowLeft size={16} aria-hidden="true" />
-                Volver a la ruleta
-              </button>
-            )}
+            <button type="button" className="text-button" onClick={onCancelEdit}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              Volver a la ruleta
+            </button>
           </div>
         </section>
       </div>
