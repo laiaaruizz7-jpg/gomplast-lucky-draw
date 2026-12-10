@@ -619,12 +619,12 @@
 
 .draw-header > h1::before {
   content: "❄";
-  left: -0.85em;
+  left: -0.35em;
 }
 
 .draw-header > h1::after {
   content: "❄";
-  right: -0.85em;
+  right: -0.35em;
 }
 
 .header-actions {
