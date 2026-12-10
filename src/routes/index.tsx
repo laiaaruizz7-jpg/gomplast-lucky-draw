@@ -128,9 +128,9 @@ function GomplastLuckyDraw() {
 
   useEffect(() => {
     audioFiles.current = {
-      countdown: new Audio("/01_cuenta_atras.wav"),
-      spin: new Audio("/02_giro_ruleta.wav"),
-      winner: new Audio("/03_ganador.wav"),
+      countdown: new Audio("/CUENTA%20ATRAS%20OK.mpeg"),
+      spin: new Audio("/RULETA%20OK.mpeg"),
+      winner: new Audio("/CELEBRACI%C3%93N%20OK.mpeg"),
     };
     Object.values(audioFiles.current).forEach((audio) => {
       if (audio) {
@@ -282,10 +282,11 @@ function GomplastLuckyDraw() {
     const duration = reducedMotion ? 250 : 7200;
     const fullTurns = reducedMotion ? 0 : 6 + getRandomIndex(3);
     const target = getSpinTarget(rotation, selectedIndex, raffle.remaining.length, fullTurns);
+    stopSound("countdown");
     setIsSpinning(true);
     setSpinDuration(duration);
     setRotation(target);
-    playSound("spin", { loop: true });
+    playSound("spin");
 
     spinTimer.current = window.setTimeout(() => {
       setRaffle((previous) => applyWinner(previous, winner));
