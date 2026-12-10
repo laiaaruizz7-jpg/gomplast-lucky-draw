@@ -10,7 +10,6 @@ export function SantaWheelHelper({ isSpinning }: SantaWheelHelperProps) {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
     if (isSpinning) {
       video.currentTime = 0;
       void video.play().catch(() => undefined);
@@ -31,6 +30,10 @@ export function SantaWheelHelper({ isSpinning }: SantaWheelHelperProps) {
         playsInline
         loop
         preload="auto"
+        autoPlay={isSpinning}
+        onCanPlay={(event) => {
+          if (isSpinning) void event.currentTarget.play().catch(() => undefined);
+        }}
       />
     </div>
   );
