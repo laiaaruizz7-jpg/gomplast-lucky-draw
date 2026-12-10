@@ -3,6 +3,7 @@ import { Expand, Minimize, ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Brand } from "@/components/Brand";
+import { Snowfall } from "@/components/Snowfall";
 import { DrawScreen } from "@/components/DrawScreen";
 import { EventButton } from "@/components/EventButton";
 import { ResetDialog } from "@/components/ResetDialog";
@@ -198,7 +199,7 @@ function GomplastLuckyDraw() {
     <div className="app-shell">
       <div className="ambient-glow ambient-glow-one" aria-hidden="true" />
       <div className="ambient-glow ambient-glow-two" aria-hidden="true" />
-      <div className="festive-specks" aria-hidden="true" />
+      <Snowfall />
 
       {!isReady ? (
         <main className="loading-screen">
