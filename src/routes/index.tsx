@@ -128,9 +128,9 @@ function GomplastLuckyDraw() {
 
   useEffect(() => {
     audioFiles.current = {
-      countdown: new Audio("/SOUNDS/01_cuenta_atras.wav"),
-      spin: new Audio("/SOUNDS/02_giro_ruleta.wav"),
-      winner: new Audio("/SOUNDS/03_ganador.wav"),
+      countdown: new Audio("/01_cuenta_atras.wav"),
+      spin: new Audio("/02_giro_ruleta.wav"),
+      winner: new Audio("/03_ganador.wav"),
     };
     Object.values(audioFiles.current).forEach((audio) => {
       if (audio) {
@@ -236,7 +236,7 @@ function GomplastLuckyDraw() {
     if (!soundEnabled && !options?.force) return;
     const audio = audioFiles.current[key];
     if (!audio) {
-      showNotice("No se ha podido cargar el sonido. Comprueba que los archivos están dentro de public/SOUNDS.");
+      showNotice("No se ha podido cargar el sonido. Comprueba que los archivos están dentro de public.");
       return;
     }
 
