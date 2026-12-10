@@ -114,9 +114,14 @@ export function DrawScreen({
                 isSpinning={isSpinning}
                 spinDuration={spinDuration}
                 onSpin={onSpin}
-                disabled={isSpinning}
+                disabled={isSpinning || countdown !== null}
               />
               </div>
+              {countdown !== null && (
+                <div className="countdown-overlay" role="status" aria-live="assertive">
+                  <span key={countdown}>{countdown}</span>
+                </div>
+              )}
               {isSpinning && (
                 <p className="spin-status" id="spin-status" aria-live="polite">
                   La ruleta está eligiendo al próximo ganador…
