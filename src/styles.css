@@ -647,7 +647,7 @@
 
 .wheel-shell {
   position: relative;
-  width: min(66vh, 58vw, 720px);
+  width: min(72vh, 62vw, 780px);
   min-width: 310px;
   aspect-ratio: 1;
   filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 22px rgba(232, 118, 10, 0.12));
@@ -1319,7 +1319,7 @@
   }
 
   .wheel-shell {
-    width: min(58vh, 51vw, 570px);
+    width: min(64vh, 56vw, 620px);
     min-width: 280px;
   }
 
@@ -1390,7 +1390,7 @@
 
   .wheel-shell,
   .completion-card {
-    width: min(76vw, 570px);
+    width: min(82vw, 620px);
   }
 
   .history-panel {
@@ -1469,7 +1469,7 @@
   }
 
   .wheel-shell {
-    width: min(98vw, 580px);
+    width: min(100vw, 620px);
     min-width: 280px;
   }
 
