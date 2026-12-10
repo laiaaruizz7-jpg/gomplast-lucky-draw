@@ -286,6 +286,11 @@ function GomplastLuckyDraw() {
           isSpinning={isSpinning}
           spinDuration={spinDuration}
           isFullscreen={isFullscreen}
+          countdown={countdown}
+          soundEnabled={soundEnabled}
+          presentationMode={presentationMode}
+          onToggleSound={() => setSoundEnabled((value) => !value)}
+          onTogglePresentation={() => setPresentationMode((value) => !value)}
           onSpin={handleSpin}
           onEdit={handleEdit}
           onReset={() => setResetOpen(true)}
