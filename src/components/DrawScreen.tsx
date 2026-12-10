@@ -1,12 +1,10 @@
 import {
-  Award,
   Expand,
   Minimize,
   Pencil,
   RotateCcw,
   Sparkles,
   Trophy,
-  Users,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -139,17 +137,17 @@ export function DrawScreen({
         <aside className="history-panel" aria-labelledby="history-title">
           <div className="history-heading">
             <div>
-              <span className="section-eyebrow">PREMIOS ENTREGADOS</span>
+              <span className="section-eyebrow">EL PALMARÉS</span>
               <h2 id="history-title">Ganadores</h2>
             </div>
-            <span className="history-total">{raffle.winners.length}</span>
+            <span className="history-total"><strong>{String(raffle.winners.length).padStart(2, "0")}</strong><small>PREMIOS</small></span>
           </div>
 
           {raffle.winners.length === 0 ? (
             <div className="history-empty">
-              <Award size={34} strokeWidth={1.5} aria-hidden="true" />
-              <p>Aún no hay ganadores.</p>
-              <span>El primer nombre aparecerá aquí.</span>
+              <span className="history-empty-mark" aria-hidden="true">—</span>
+              <p>La lista está por estrenarse</p>
+              <span>El primer ganador aparecerá aquí.</span>
             </div>
           ) : (
             <ol className="winner-list">
@@ -157,16 +155,16 @@ export function DrawScreen({
                 <li key={winner}>
                   <span className="winner-rank">{String(index + 1).padStart(2, "0")}</span>
                   <span className="winner-list-name">{winner}</span>
-                  <Trophy size={17} aria-hidden="true" />
+                  <span className="winner-award">{index === 0 ? "★" : "✓"}</span>
                 </li>
               ))}
             </ol>
           )}
 
           <div className="history-footer">
-            <Users size={17} aria-hidden="true" />
+            <span className="history-live-dot" aria-hidden="true" />
             <span>
-              {raffle.remaining.length} {raffle.remaining.length === 1 ? "participante pendiente" : "participantes pendientes"}
+              {raffle.remaining.length} {raffle.remaining.length === 1 ? "participante sigue en juego" : "participantes siguen en juego"}
             </span>
           </div>
         </aside>
