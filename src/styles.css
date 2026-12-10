@@ -1457,3 +1457,75 @@
     display: none;
   }
 }
+
+
+/* Santa wheel assistant */
+.wheel-scene {
+  position: relative;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+}
+.santa-helper {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  right: max(-8px, calc((100% - 760px) / 2));
+  width: clamp(112px, 13vw, 168px);
+  transform: translate(35%, -43%);
+  transform-origin: 50% 80%;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .28));
+}
+.santa-helper svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.santa-arm {
+  transform-box: view-box;
+  transform-origin: 56px 119px;
+  transition: transform 260ms ease;
+}
+.santa-helper.is-spinning .santa-arm {
+  animation: santa-turn-wheel 720ms ease-in-out infinite alternate;
+}
+.santa-helper.is-spinning {
+  animation: santa-body-bounce 520ms ease-in-out infinite alternate;
+}
+@keyframes santa-turn-wheel {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(28deg); }
+}
+@keyframes santa-body-bounce {
+  from { translate: 0 0; }
+  to { translate: 0 -5px; }
+}
+@media (max-width: 1100px) {
+  .santa-helper {
+    right: 3%;
+    width: 112px;
+    transform: translate(42%, -42%);
+  }
+}
+@media (max-width: 900px) {
+  .santa-helper {
+    right: 0;
+    width: clamp(88px, 19vw, 118px);
+    transform: translate(18%, -42%);
+  }
+}
+@media (max-width: 600px) {
+  .santa-helper {
+    right: 1%;
+    width: 88px;
+    transform: translate(16%, -40%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-helper.is-spinning,
+  .santa-helper.is-spinning .santa-arm {
+    animation: none;
+  }
+}
