@@ -4,9 +4,12 @@ import {
   Minimize,
   Pencil,
   RotateCcw,
+  Monitor,
   Sparkles,
   Trophy,
   Users,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 import { Brand } from "@/components/Brand";
@@ -21,6 +24,11 @@ interface DrawScreenProps {
   isSpinning: boolean;
   spinDuration: number;
   isFullscreen: boolean;
+  countdown: number | null;
+  soundEnabled: boolean;
+  presentationMode: boolean;
+  onToggleSound: () => void;
+  onTogglePresentation: () => void;
   onSpin: () => void;
   onEdit: () => void;
   onReset: () => void;
@@ -41,20 +49,20 @@ export function DrawScreen({
   const isComplete = raffle.remaining.length === 0;
 
   return (
-    <main className="draw-page">
+    <main className={`draw-page${presentationMode ? " presentation-mode" : ""}`}>
       <header className="event-header draw-header">
         <Brand />
         <h1>{EVENT_TITLE}</h1>
-        <div className="header-actions">
+        <div className="header-actions">\n          <EventButton variant="ghost" size="small" onClick={onToggleSound} aria-label={soundEnabled ? "Silenciar sonidos" : "Activar sonidos"} title={soundEnabled ? "Silenciar sonidos" : "Activar sonidos"}>\n            {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}\n            <span className="control-label">{soundEnabled ? "Sonido activado" : "Sonido desactivado"}</span>\n          </EventButton>\n          <EventButton variant="ghost" size="small" onClick={onTogglePresentation} aria-label={presentationMode ? "Salir del modo presentación" : "Activar modo presentación"}>\n            <Monitor size={17} />\n            <span className="control-label">{presentationMode ? "Salir presentación" : "Modo presentación"}</span>\n          </EventButton>
           <EventButton variant="ghost" size="small" onClick={onFullscreen}>
             {isFullscreen ? <Minimize size={17} /> : <Expand size={17} />}
             <span className="control-label">{isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}</span>
           </EventButton>
-          <EventButton variant="ghost" size="small" onClick={onEdit} disabled={isSpinning}>
+          <EventButton className="admin-control" variant="ghost" size="small" onClick={onEdit} disabled={isSpinning}>
             <Pencil size={16} />
             Editar participantes
           </EventButton>
-          <EventButton variant="ghost" size="small" onClick={onReset} disabled={isSpinning}>
+          <EventButton className="admin-control" variant="ghost" size="small" onClick={onReset} disabled={isSpinning}>
             <RotateCcw size={16} />
             Reiniciar sorteo
           </EventButton>
