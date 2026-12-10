@@ -1,6 +1,7 @@
 import {
   Expand,
   Gift,
+  Plus,
   Minimize,
   Pencil,
   RotateCcw,
@@ -27,6 +28,7 @@ interface DrawScreenProps {
   onToggleSound: () => void;
   onSpin: () => void;
   onEdit: () => void;
+  onNewRaffle: () => void;
   onReset: () => void;
   onFullscreen: () => void;
 }
@@ -42,6 +44,7 @@ export function DrawScreen({
   onToggleSound,
   onSpin,
   onEdit,
+  onNewRaffle,
   onReset,
   onFullscreen,
 }: DrawScreenProps) {
@@ -70,6 +73,17 @@ export function DrawScreen({
           <EventButton className="admin-control" variant="ghost" size="small" onClick={onEdit} disabled={isSpinning || countdown !== null}>
             <Pencil size={16} />
             Editar participantes
+          </EventButton>
+          <EventButton
+            className="new-raffle-button"
+            variant="ghost"
+            size="small"
+            onClick={onNewRaffle}
+            disabled={isSpinning || countdown !== null}
+            aria-label="Crear un nuevo sorteo"
+            title="Crear un nuevo sorteo"
+          >
+            <Plus size={19} />
           </EventButton>
           <EventButton className="admin-control" variant="ghost" size="small" onClick={onReset} disabled={isSpinning || countdown !== null}>
             <RotateCcw size={16} />
