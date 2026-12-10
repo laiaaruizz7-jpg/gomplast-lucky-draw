@@ -10,7 +10,8 @@ const SEGMENTS = [
   { fill: "var(--wheel-berry)", text: "var(--on-berry)" },
 ];
 
-const BULBS = Array.from({ length: 24 }, (_, index) => index);
+const BULBS = Array.from({ length: 36 }, (_, index) => index);
+const TICKS = Array.from({ length: 60 }, (_, index) => index);
 
 interface RaffleWheelProps {
   participants: string[];
@@ -93,17 +94,54 @@ export function RaffleWheel({ participants, rotation, isSpinning, spinDuration, 
           role="img"
           aria-label={`Ruleta con ${count} ${count === 1 ? "participante" : "participantes"}`}
         >
-          <circle cx="320" cy="320" r="309" fill="var(--wheel-rim)" />
-          <circle cx="320" cy="320" r="294" fill="var(--wheel-rim-inner)" />
+          <defs>
+            {SEGMENTS.map((segment, index) => (
+              <linearGradient key={index} id={`wheel-gradient-${index}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor={segment.fill} />
+                <stop offset="100%" stopColor={segment.fill} />
+              </linearGradient>
+            ))}
+            <radialGradient id="wheel-gloss">
+              <stop offset="45%" stopColor="#ffffff" stopOpacity="0" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.13" />
+            </radialGradient>
+            <linearGradient id="wheel-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fff0b5" />
+              <stop offset="48%" stopColor="#d78a25" />
+              <stop offset="100%" stopColor="#fff0b5" />
+            </linearGradient>
+          </defs>
+          <circle cx="320" cy="320" r="312" fill="#081426" />
+          <circle cx="320" cy="320" r="307" fill="url(#wheel-metal)" />
+          <circle cx="320" cy="320" r="298" fill="var(--wheel-rim)" />
+          <circle cx="320" cy="320" r="291" fill="none" stroke="#fff1c8" strokeOpacity="0.72" strokeWidth="2" />
+          {TICKS.map((tick) => {
+            const major = tick % 5 === 0;
+            return (
+              <line
+                key={tick}
+                x1="320"
+                y1={major ? 15 : 19}
+                x2="320"
+                y2={major ? 29 : 25}
+                transform={`rotate(${tick * 6} 320 320)`}
+                stroke={major ? "#ffe7a2" : "#f4d28a"}
+                strokeOpacity={major ? 0.95 : 0.48}
+                strokeWidth={major ? 2.8 : 1.4}
+                strokeLinecap="round"
+              />
+            );
+          })}
+          <circle cx="320" cy="320" r="284" fill="var(--wheel-rim-inner)" />
 
           {BULBS.map((bulb) => {
-            const position = pointAt(300, bulb * 15);
+            const position = pointAt(300, bulb * 10);
             return (
               <circle
                 key={bulb}
                 cx={position.x}
                 cy={position.y}
-                r="4.2"
+                r="4.8"
                 fill={bulb % 3 === 0 ? "var(--wheel-bulb-orange)" : "var(--wheel-bulb-light)"}
                 aria-hidden="true"
               />
@@ -126,7 +164,7 @@ export function RaffleWheel({ participants, rotation, isSpinning, spinDuration, 
                 <path
                   key={name}
                   d={segmentPath(startAngle, startAngle + segmentAngle)}
-                  fill={SEGMENTS[index % SEGMENTS.length]?.fill}
+                  fill={`url(#wheel-gradient-${index % SEGMENTS.length})`}
                   stroke="var(--wheel-divider)"
                   strokeWidth="2"
                 />
@@ -134,8 +172,11 @@ export function RaffleWheel({ participants, rotation, isSpinning, spinDuration, 
             })
           )}
 
-          <circle cx="320" cy="320" r="278" fill="none" stroke="var(--wheel-inner-line)" strokeWidth="4" />
-          <circle cx="320" cy="320" r="52" fill="var(--wheel-hub-ring)" />
+          <circle cx="320" cy="320" r="278" fill="url(#wheel-gloss)" pointerEvents="none" />
+          <circle cx="320" cy="320" r="278" fill="none" stroke="#fff1cf" strokeOpacity="0.95" strokeWidth="5" />
+          <circle cx="320" cy="320" r="267" fill="none" stroke="#081426" strokeOpacity="0.24" strokeWidth="2" />
+          <circle cx="320" cy="320" r="58" fill="url(#wheel-metal)" />
+          <circle cx="320" cy="320" r="51" fill="var(--wheel-hub-ring)" stroke="#fff0c1" strokeWidth="3" />
 
           {count > 1 &&
             participants.map((name, index) => (
