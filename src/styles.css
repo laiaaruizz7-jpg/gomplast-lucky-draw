@@ -647,7 +647,7 @@
 
 .wheel-shell {
   position: relative;
-  width: min(62vh, 55vw, 680px);
+  width: min(66vh, 58vw, 720px);
   min-width: 310px;
   aspect-ratio: 1;
   filter: drop-shadow(var(--shadow-wheel));
@@ -1205,7 +1205,7 @@
   }
 
   .wheel-shell {
-    width: min(55vh, 48vw, 540px);
+    width: min(58vh, 51vw, 570px);
     min-width: 280px;
   }
 
@@ -1355,7 +1355,7 @@
   }
 
   .wheel-shell {
-    width: min(96vw, 560px);
+    width: min(98vw, 580px);
     min-width: 280px;
   }
 
@@ -1426,7 +1426,7 @@
   }
 
   .wheel-shell {
-    width: min(58vh, 52vw, 560px);
+    width: min(61vh, 55vw, 590px);
   }
 
   .draw-status {
