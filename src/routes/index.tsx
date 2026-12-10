@@ -52,7 +52,7 @@ function GomplastLuckyDraw() {
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
-  const [spinDuration, setSpinDuration] = useState(5200);
+  const [spinDuration, setSpinDuration] = useState(7200);
   const [currentWinner, setCurrentWinner] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -164,7 +164,7 @@ function GomplastLuckyDraw() {
       return;
     }
 
-    const duration = reducedMotion ? 250 : 5200;
+    const duration = reducedMotion ? 250 : 7200;
     const fullTurns = reducedMotion ? 0 : 6 + getRandomIndex(3);
     const target = getSpinTarget(rotation, selectedIndex, raffle.remaining.length, fullTurns);
 
