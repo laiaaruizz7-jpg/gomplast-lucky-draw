@@ -69,7 +69,11 @@ function GomplastLuckyDraw() {
   const spinTimer = useRef<number | null>(null);
   const countdownTimer = useRef<number | null>(null);
   const noticeTimer = useRef<number | null>(null);
-  const audioContext = useRef<AudioContext | null>(null);
+  const audioFiles = useRef<Record<"countdown" | "spin" | "winner", HTMLAudioElement | null>>({
+    countdown: null,
+    spin: null,
+    winner: null,
+  });
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -123,6 +127,29 @@ function GomplastLuckyDraw() {
   }, [isReady, raffle]);
 
   useEffect(() => {
+    audioFiles.current = {
+      countdown: new Audio("/SOUNDS/01_cuenta_atras.wav"),
+      spin: new Audio("/SOUNDS/02_giro_ruleta.wav"),
+      winner: new Audio("/SOUNDS/03_ganador.wav"),
+    };
+    Object.values(audioFiles.current).forEach((audio) => {
+      if (audio) {
+        audio.preload = "auto";
+        audio.volume = 0.8;
+      }
+    });
+
+    return () => {
+      Object.values(audioFiles.current).forEach((audio) => {
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+      });
+    };
+  }, []);
+
+  useEffect(() => {
     const updateFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", updateFullscreen);
     return () => document.removeEventListener("fullscreenchange", updateFullscreen);
@@ -133,7 +160,7 @@ function GomplastLuckyDraw() {
       if (spinTimer.current !== null) window.clearTimeout(spinTimer.current);
       if (countdownTimer.current !== null) window.clearTimeout(countdownTimer.current);
       if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
-      if (audioContext.current && audioContext.current.state !== "closed") void audioContext.current.close();
+      Object.values(audioFiles.current).forEach((audio) => audio?.pause());
     };
   }, []);
 
@@ -205,122 +232,42 @@ function GomplastLuckyDraw() {
   }
 
 
-  function getAudioContext() {
-    try {
-      if (!audioContext.current || audioContext.current.state === "closed") {
-        const AudioContextClass =
-          window.AudioContext ||
-          (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (!AudioContextClass) return null;
-        audioContext.current = new AudioContextClass();
-      }
-      return audioContext.current;
-    } catch {
-      return null;
-    }
-  }
-
-  function scheduleTone(
-    context: AudioContext,
-    frequency: number,
-    duration = 0.12,
-    type: OscillatorType = "sine",
-    volume = 0.22,
-  ) {
-    try {
-      const now = context.currentTime;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = type;
-      oscillator.frequency.setValueAtTime(frequency, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
-      gain.gain.setValueAtTime(volume, now + Math.max(0.04, duration * 0.55));
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      // Programar el sonido inmediatamente, incluso si resume() aún está pendiente.
-      oscillator.start(now);
-      oscillator.stop(now + duration + 0.03);
-    } catch {
-      // El sorteo continúa aunque el navegador no permita reproducir audio.
-    }
-  }
-
-  function playTone(
-    frequency: number,
-    duration = 0.12,
-    type: OscillatorType = "sine",
-    volume = 0.22,
-  ) {
-    if (!soundEnabled) return;
-    const context = getAudioContext();
-    if (!context) return;
-
-    if (context.state !== "running") {
-      void context.resume().then(() => {
-        if (context.state === "running" && soundEnabled) {
-          scheduleTone(context, frequency, duration, type, volume);
-        }
-      }).catch(() => {
-        showNotice("El navegador no ha permitido reproducir el sonido. Comprueba el modo silencio y el volumen del dispositivo.");
-      });
+  function playSound(key: "countdown" | "spin" | "winner", options?: { loop?: boolean; force?: boolean }) {
+    if (!soundEnabled && !options?.force) return;
+    const audio = audioFiles.current[key];
+    if (!audio) {
+      showNotice("No se ha podido cargar el sonido. Comprueba que los archivos están dentro de public/SOUNDS.");
       return;
     }
-    scheduleTone(context, frequency, duration, type, volume);
+
+    audio.pause();
+    audio.currentTime = 0;
+    audio.loop = Boolean(options?.loop);
+    void audio.play().catch(() => {
+      showNotice("El navegador ha bloqueado el sonido. Vuelve a pulsar el botón de activar sonido.");
+    });
   }
 
-  function unlockAudioFromGesture() {
-    const context = getAudioContext();
-    if (!context) {
-      showNotice("Este navegador no dispone de audio compatible. Abre la ruleta en Safari actualizado.");
-      return false;
-    }
-
-    try {
-      // iOS Safari y algunos navegadores integrados necesitan que se inicie
-      // una fuente de audio dentro del propio gesto del usuario. Este buffer
-      // es silencioso: desbloquea la salida sin producir un clic audible.
-      if (context.state !== "running") {
-        const silentBuffer = context.createBuffer(1, 1, context.sampleRate);
-        const unlockSource = context.createBufferSource();
-        unlockSource.buffer = silentBuffer;
-        unlockSource.connect(context.destination);
-        unlockSource.start(0);
-      }
-
-      // La llamada a resume() se ejecuta sincrónicamente dentro del clic.
-      const resume = context.state === "running" ? Promise.resolve() : context.resume();
-      void resume.then(() => {
-        if (context.state !== "running") {
-          showNotice("No se ha podido activar el audio. Comprueba el volumen y vuelve a pulsar «Permitir sonido».");
-          return;
-        }
-        scheduleTone(context, 880, 0.42, "sine", 0.3);
-      }).catch(() => {
-        showNotice("El navegador ha bloqueado el audio. Comprueba los permisos del sitio y vuelve a intentarlo.");
-      });
-      return true;
-    } catch {
-      showNotice("No se ha podido activar el audio en este navegador.");
-      return false;
-    }
+  function stopSound(key: "countdown" | "spin" | "winner") {
+    const audio = audioFiles.current[key];
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    audio.loop = false;
   }
 
   function toggleSound() {
     if (soundEnabled) {
       setSoundEnabled(false);
+      (Object.keys(audioFiles.current) as Array<"countdown" | "spin" | "winner">).forEach(stopSound);
       return;
     }
     setSoundEnabled(true);
-    unlockAudioFromGesture();
+    playSound("countdown", { force: true });
   }
 
   function playWinSound() {
-    if (!soundEnabled) return;
-    [523, 659, 784, 1047].forEach((frequency, index) => {
-      window.setTimeout(() => playTone(frequency, 0.22, "triangle"), index * 115);
-    });
+    playSound("winner");
   }
 
   function startWheelSpin() {
@@ -338,7 +285,7 @@ function GomplastLuckyDraw() {
     setIsSpinning(true);
     setSpinDuration(duration);
     setRotation(target);
-    playTone(220, 0.35, "sawtooth");
+    playSound("spin", { loop: true });
 
     spinTimer.current = window.setTimeout(() => {
       setRaffle((previous) => applyWinner(previous, winner));
@@ -346,6 +293,7 @@ function GomplastLuckyDraw() {
       setIsSpinning(false);
       spinLock.current = false;
       spinTimer.current = null;
+      stopSound("spin");
       playWinSound();
     }, duration);
   }
@@ -354,21 +302,17 @@ function GomplastLuckyDraw() {
     if (spinLock.current || isSpinning || countdown !== null || raffle.remaining.length === 0) return;
 
     spinLock.current = true;
-    // Activar el contexto de audio desde el clic/tap inicial de la ruleta.
-    unlockAudioFromGesture();
     setCountdown(3);
-    playTone(660, 0.12, "triangle");
+    playSound("countdown");
 
     let count = 3;
     const tick = () => {
       count -= 1;
       if (count > 0) {
         setCountdown(count);
-        playTone(count === 2 ? 587 : 784, 0.14, "triangle");
         countdownTimer.current = window.setTimeout(tick, 850);
       } else {
         setCountdown(null);
-        playTone(880, 0.18, "triangle");
         startWheelSpin();
         countdownTimer.current = null;
       }
@@ -446,7 +390,7 @@ function GomplastLuckyDraw() {
             <div className="sound-permission-actions">
               <EventButton variant="primary" onClick={() => {
                 setSoundEnabled(true);
-                unlockAudioFromGesture();
+                playSound("countdown", { force: true });
                 setSoundPromptOpen(false);
               }}>Permitir sonido</EventButton>
               <EventButton variant="ghost" onClick={() => setSoundPromptOpen(false)}>Continuar sin sonido</EventButton>
