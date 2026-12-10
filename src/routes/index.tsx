@@ -57,7 +57,8 @@ function GomplastLuckyDraw() {
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundPromptOpen, setSoundPromptOpen] = useState(true);
   const [spinDuration, setSpinDuration] = useState(7200);
   const [currentWinner, setCurrentWinner] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
@@ -414,6 +415,24 @@ function GomplastLuckyDraw() {
           onReset={() => setResetOpen(true)}
           onFullscreen={toggleFullscreen}
         />
+      )}
+
+      {soundPromptOpen && isReady && raffle.view === "draw" && (
+        <div className="sound-permission-overlay" role="dialog" aria-modal="true" aria-labelledby="sound-permission-title">
+          <div className="sound-permission-card">
+            <div className="sound-permission-icon" aria-hidden="true">♫</div>
+            <h2 id="sound-permission-title">¿Activar sonido?</h2>
+            <p>Activa el sonido para escuchar la cuenta atrás, el giro de la ruleta y la celebración de cada ganador.</p>
+            <div className="sound-permission-actions">
+              <EventButton variant="primary" onClick={() => {
+                setSoundEnabled(true);
+                unlockAudioFromGesture();
+                setSoundPromptOpen(false);
+              }}>Permitir sonido</EventButton>
+              <EventButton variant="ghost" onClick={() => setSoundPromptOpen(false)}>Continuar sin sonido</EventButton>
+            </div>
+          </div>
+        </div>
       )}
 
       {currentWinner && (
