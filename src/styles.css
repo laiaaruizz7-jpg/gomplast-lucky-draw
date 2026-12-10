@@ -1630,3 +1630,12 @@
 .header-actions .new-raffle-button svg {
   flex: 0 0 auto;
 }
+
+/* Initial sound permission prompt */
+.sound-permission-overlay { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 22px; background: oklch(0.1 0.035 265 / 78%); backdrop-filter: blur(10px); animation: fade-in 220ms ease both; }
+.sound-permission-card { width: min(420px, 100%); padding: 32px 28px 26px; border: 1px solid rgba(232, 118, 10, 0.38); border-radius: 18px; background: linear-gradient(155deg, rgba(20, 39, 62, 0.99), rgba(9, 23, 41, 0.99)); box-shadow: 0 28px 90px rgba(0, 0, 0, 0.48); text-align: center; }
+.sound-permission-icon { display: grid; width: 54px; height: 54px; margin: 0 auto 18px; place-items: center; border: 1px solid rgba(232, 118, 10, 0.42); border-radius: 50%; background: rgba(232, 118, 10, 0.12); color: var(--brand-orange-light); font-family: var(--font-display); font-size: 1.8rem; }
+.sound-permission-card h2 { margin: 0; color: var(--brand-cream); font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; }
+.sound-permission-card p { margin: 12px 0 24px; color: var(--muted-foreground); font-family: var(--font-sans); font-size: 0.86rem; line-height: 1.6; }
+.sound-permission-actions { display: flex; flex-direction: column; gap: 8px; }
+.sound-permission-actions .event-button { width: 100%; min-height: 46px; }
