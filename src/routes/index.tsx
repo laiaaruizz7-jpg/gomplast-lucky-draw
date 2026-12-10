@@ -54,7 +54,6 @@ function GomplastLuckyDraw() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [presentationMode, setPresentationMode] = useState(false);
   const [spinDuration, setSpinDuration] = useState(7200);
   const [currentWinner, setCurrentWinner] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
@@ -288,9 +287,7 @@ function GomplastLuckyDraw() {
           isFullscreen={isFullscreen}
           countdown={countdown}
           soundEnabled={soundEnabled}
-          presentationMode={presentationMode}
           onToggleSound={() => setSoundEnabled((value) => !value)}
-          onTogglePresentation={() => setPresentationMode((value) => !value)}
           onSpin={handleSpin}
           onEdit={handleEdit}
           onReset={() => setResetOpen(true)}
