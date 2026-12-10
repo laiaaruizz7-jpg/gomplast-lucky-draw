@@ -222,8 +222,8 @@
 
 .brand-logo {
   display: block;
-  width: 300px;
-  max-height: 100px;
+  width: 380px;
+  max-height: 126px;
   object-fit: contain;
   object-position: left center;
   mix-blend-mode: screen;
@@ -1220,8 +1220,8 @@
   }
 
   .brand-logo {
-    width: 230px;
-    max-height: 76px;
+    width: 280px;
+    max-height: 94px;
   }
 
   .brand-subtitle {
