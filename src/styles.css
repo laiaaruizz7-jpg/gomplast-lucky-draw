@@ -777,6 +777,7 @@
 
 .history-panel {
   position: relative;
+  font-family: var(--font-sans);
   display: flex;
   max-height: min(69vh, 680px);
   min-height: 390px;
@@ -810,6 +811,7 @@
 
 .history-heading .section-eyebrow {
   color: var(--brand-sky);
+  font-family: var(--font-sans);
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.2em;
@@ -842,6 +844,7 @@
 
 .history-total small {
   color: rgba(255, 248, 233, 0.55);
+  font-family: var(--font-sans);
   font-size: 0.52rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -867,6 +870,7 @@
 
 .history-empty p {
   margin: 15px 0 5px;
+  font-family: var(--font-sans);
   color: var(--brand-cream);
   font-size: 0.9rem;
   font-weight: 700;
@@ -874,6 +878,7 @@
 
 .history-empty span {
   color: rgba(229, 237, 245, 0.52);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
 }
 
@@ -927,6 +932,7 @@
 
 .winner-list-name {
   min-width: 0;
+  font-family: var(--font-sans);
   flex: 1;
   overflow-wrap: anywhere;
   color: var(--brand-cream);
@@ -945,6 +951,7 @@
 
 .history-footer {
   display: flex;
+  font-family: var(--font-sans);
   align-items: center;
   margin-top: auto;
   padding-top: 18px;
