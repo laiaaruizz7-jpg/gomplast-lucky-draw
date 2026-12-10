@@ -23,6 +23,10 @@ import {
 } from "@/lib/raffle";
 
 const STORAGE_KEY = "gomplast-lucky-draw-v1";
+const DEFAULT_PARTICIPANTS = [
+  "Baena", "Pere", "Elena", "Óscar", "Miguel", "Juanjo", "Xavi", "Luis Alberto",
+  "Bafode", "Alejandro", "Didac", "Bassi", "Laia", "Marc", "Alain", "Dani",
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -59,6 +63,7 @@ function GomplastLuckyDraw() {
   const [resetOpen, setResetOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [isCreatingNewRaffle, setIsCreatingNewRaffle] = useState(false);
   const spinLock = useRef(false);
   const spinTimer = useRef<number | null>(null);
   const countdownTimer = useRef<number | null>(null);
@@ -97,6 +102,10 @@ function GomplastLuckyDraw() {
     if (restored) {
       setRaffle(restored);
       setDraft(restored.participants.join("\n"));
+    } else {
+      const initialRaffle = prepareRaffle(EMPTY_RAFFLE, DEFAULT_PARTICIPANTS);
+      setRaffle(initialRaffle);
+      setDraft(DEFAULT_PARTICIPANTS.join("\n"));
     }
     setIsReady(true);
   }, []);
@@ -162,7 +171,10 @@ function GomplastLuckyDraw() {
       return;
     }
 
-    setRaffle((previous) => prepareRaffle(previous, analysis.names));
+    setRaffle((previous) =>
+      prepareRaffle(isCreatingNewRaffle ? EMPTY_RAFFLE : previous, analysis.names),
+    );
+    setIsCreatingNewRaffle(false);
     // Keep participant names in the URL so sharing this address opens the
     // configured draw on another device, without relying on localStorage.
     const shareUrl = new URL(window.location.href);
@@ -175,7 +187,17 @@ function GomplastLuckyDraw() {
   }
 
   function handleEdit() {
+    setIsCreatingNewRaffle(false);
     setDraft(raffle.participants.join("\n"));
+    setFormError(null);
+    setRaffle((previous) => ({ ...previous, view: "setup" }));
+    window.scrollTo(0, 0);
+  }
+
+  function handleNewRaffle() {
+    if (isSpinning || countdown !== null) return;
+    setIsCreatingNewRaffle(true);
+    setDraft("");
     setFormError(null);
     setRaffle((previous) => ({ ...previous, view: "setup" }));
     window.scrollTo(0, 0);
@@ -370,13 +392,14 @@ function GomplastLuckyDraw() {
           draft={draft}
           error={formError}
           winnerCount={raffle.winners.length}
-          isEditing={raffle.participants.length > 0}
+          isEditing={!isCreatingNewRaffle && raffle.participants.length > 0}
           onDraftChange={(value) => {
             setDraft(value);
             if (formError) setFormError(null);
           }}
           onPrepare={handlePrepare}
           onCancelEdit={() => {
+            setIsCreatingNewRaffle(false);
             setRaffle((previous) => ({ ...previous, view: "draw" }));
             window.scrollTo(0, 0);
           }}
@@ -394,6 +417,7 @@ function GomplastLuckyDraw() {
           onToggleSound={toggleSound}
           onSpin={handleSpin}
           onEdit={handleEdit}
+          onNewRaffle={handleNewRaffle}
           onReset={() => setResetOpen(true)}
           onFullscreen={toggleFullscreen}
         />
