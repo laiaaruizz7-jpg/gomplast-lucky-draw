@@ -278,17 +278,27 @@ function GomplastLuckyDraw() {
     }
 
     try {
-      // Reanudar desde el toque del usuario y crear el tono cuando el contexto
-      // ya esté realmente en marcha. Evita programar osciladores en estado suspendido.
+      // iOS Safari y algunos navegadores integrados necesitan que se inicie
+      // una fuente de audio dentro del propio gesto del usuario. Este buffer
+      // es silencioso: desbloquea la salida sin producir un clic audible.
+      if (context.state !== "running") {
+        const silentBuffer = context.createBuffer(1, 1, context.sampleRate);
+        const unlockSource = context.createBufferSource();
+        unlockSource.buffer = silentBuffer;
+        unlockSource.connect(context.destination);
+        unlockSource.start(0);
+      }
+
+      // La llamada a resume() se ejecuta sincrónicamente dentro del clic.
       const resume = context.state === "running" ? Promise.resolve() : context.resume();
       void resume.then(() => {
         if (context.state !== "running") {
-          showNotice("No se ha podido activar el audio. Comprueba el volumen y el modo silencio del dispositivo.");
+          showNotice("No se ha podido activar el audio. Comprueba el volumen y vuelve a pulsar «Permitir sonido».");
           return;
         }
         scheduleTone(context, 880, 0.42, "sine", 0.3);
       }).catch(() => {
-        showNotice("Safari ha bloqueado el audio. Prueba a abrir la ruleta directamente en Safari y vuelve a permitir el sonido.");
+        showNotice("El navegador ha bloqueado el audio. Comprueba los permisos del sitio y vuelve a intentarlo.");
       });
       return true;
     } catch {
