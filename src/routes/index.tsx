@@ -257,9 +257,15 @@ function GomplastLuckyDraw() {
     const context = getAudioContext();
     if (!context) return;
 
-    if (context.state === "suspended") {
-      // resume() se solicita y el nodo se programa sin esperar la promesa.
-      void context.resume().catch(() => undefined);
+    if (context.state !== "running") {
+      void context.resume().then(() => {
+        if (context.state === "running" && soundEnabled) {
+          scheduleTone(context, frequency, duration, type, volume);
+        }
+      }).catch(() => {
+        showNotice("El navegador no ha permitido reproducir el sonido. Comprueba el modo silencio y el volumen del dispositivo.");
+      });
+      return;
     }
     scheduleTone(context, frequency, duration, type, volume);
   }
@@ -267,19 +273,23 @@ function GomplastLuckyDraw() {
   function unlockAudioFromGesture() {
     const context = getAudioContext();
     if (!context) {
-      showNotice("No se ha podido iniciar el audio. Comprueba que estás usando Safari o Chrome actualizado.");
+      showNotice("Este navegador no dispone de audio compatible. Abre la ruleta en Safari actualizado.");
       return false;
     }
 
     try {
-      // En iOS, tanto resume() como el inicio del oscilador deben ejecutarse
-      // directamente dentro del gesto de toque/clic, sin esperar una promesa.
-      if (context.state === "suspended") {
-        void context.resume().catch(() => {
-          showNotice("El navegador ha bloqueado el audio. Comprueba los ajustes de sonido y vuelve a probar.");
-        });
-      }
-      scheduleTone(context, 880, 0.32, "sine", 0.24);
+      // Reanudar desde el toque del usuario y crear el tono cuando el contexto
+      // ya esté realmente en marcha. Evita programar osciladores en estado suspendido.
+      const resume = context.state === "running" ? Promise.resolve() : context.resume();
+      void resume.then(() => {
+        if (context.state !== "running") {
+          showNotice("No se ha podido activar el audio. Comprueba el volumen y el modo silencio del dispositivo.");
+          return;
+        }
+        scheduleTone(context, 880, 0.42, "sine", 0.3);
+      }).catch(() => {
+        showNotice("Safari ha bloqueado el audio. Prueba a abrir la ruleta directamente en Safari y vuelve a permitir el sonido.");
+      });
       return true;
     } catch {
       showNotice("No se ha podido activar el audio en este navegador.");
