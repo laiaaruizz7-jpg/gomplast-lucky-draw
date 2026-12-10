@@ -12,7 +12,6 @@ import {
 import { Brand } from "@/components/Brand";
 import { EventButton } from "@/components/EventButton";
 import { RaffleWheel } from "@/components/RaffleWheel";
-import { SantaWheelHelper } from "@/components/SantaWheelHelper";
 import { EVENT_TITLE } from "@/config/event";
 import type { RaffleState } from "@/lib/raffle";
 
@@ -104,7 +103,6 @@ export function DrawScreen({
                 onSpin={onSpin}
                 disabled={isSpinning}
               />
-              <SantaWheelHelper isSpinning={isSpinning} />
               </div>
               {isSpinning && (
                 <p className="spin-status" id="spin-status" aria-live="polite">
