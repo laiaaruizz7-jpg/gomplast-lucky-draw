@@ -130,7 +130,7 @@ function GomplastLuckyDraw() {
     audioFiles.current = {
       countdown: new Audio("/CUENTA%20ATRAS%20OK.mpeg"),
       spin: new Audio("/RULETA%20OK.mpeg"),
-      winner: new Audio("/CELEBRACI%C3%93N%20OK.mpeg"),
+      winner: new Audio("/CELEBRACION%20OK.mpeg"),
     };
     Object.values(audioFiles.current).forEach((audio) => {
       if (audio) {
