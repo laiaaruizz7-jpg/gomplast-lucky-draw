@@ -57,7 +57,6 @@ function GomplastLuckyDraw() {
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [spinDuration, setSpinDuration] = useState(7200);
   const [currentWinner, setCurrentWinner] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
@@ -68,11 +67,6 @@ function GomplastLuckyDraw() {
   const spinTimer = useRef<number | null>(null);
   const countdownTimer = useRef<number | null>(null);
   const noticeTimer = useRef<number | null>(null);
-  const audioFiles = useRef<Record<"countdown" | "spin" | "winner", HTMLAudioElement | null>>({
-    countdown: null,
-    spin: null,
-    winner: null,
-  });
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -126,29 +120,6 @@ function GomplastLuckyDraw() {
   }, [isReady, raffle]);
 
   useEffect(() => {
-    audioFiles.current = {
-      countdown: new Audio("/CUENTA%20ATRAS%20OK.mpeg"),
-      spin: new Audio("/RULETA%20OK.mpeg"),
-      winner: new Audio("/CELEBRACION%20OK.mpeg"),
-    };
-    Object.values(audioFiles.current).forEach((audio) => {
-      if (audio) {
-        audio.preload = "auto";
-        audio.volume = 0.8;
-      }
-    });
-
-    return () => {
-      Object.values(audioFiles.current).forEach((audio) => {
-        if (audio) {
-          audio.pause();
-          audio.currentTime = 0;
-        }
-      });
-    };
-  }, []);
-
-  useEffect(() => {
     const updateFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", updateFullscreen);
     return () => document.removeEventListener("fullscreenchange", updateFullscreen);
@@ -159,7 +130,6 @@ function GomplastLuckyDraw() {
       if (spinTimer.current !== null) window.clearTimeout(spinTimer.current);
       if (countdownTimer.current !== null) window.clearTimeout(countdownTimer.current);
       if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
-      Object.values(audioFiles.current).forEach((audio) => audio?.pause());
     };
   }, []);
 
@@ -231,43 +201,6 @@ function GomplastLuckyDraw() {
   }
 
 
-  function playSound(key: "countdown" | "spin" | "winner", options?: { loop?: boolean; force?: boolean }) {
-    if (!soundEnabled && !options?.force) return;
-    const audio = audioFiles.current[key];
-    if (!audio) {
-      showNotice("No se ha podido cargar el sonido. Comprueba que los archivos están dentro de public.");
-      return;
-    }
-
-    audio.pause();
-    audio.currentTime = 0;
-    audio.loop = Boolean(options?.loop);
-    void audio.play().catch(() => {
-      showNotice("El navegador ha bloqueado el sonido. Vuelve a pulsar el botón de activar sonido.");
-    });
-  }
-
-  function stopSound(key: "countdown" | "spin" | "winner") {
-    const audio = audioFiles.current[key];
-    if (!audio) return;
-    audio.pause();
-    audio.currentTime = 0;
-    audio.loop = false;
-  }
-
-  function toggleSound() {
-    if (soundEnabled) {
-      setSoundEnabled(false);
-      (Object.keys(audioFiles.current) as Array<"countdown" | "spin" | "winner">).forEach(stopSound);
-      return;
-    }
-    setSoundEnabled(true);
-  }
-
-  function playWinSound() {
-    playSound("winner");
-  }
-
   function startWheelSpin() {
     const selectedIndex = getRandomIndex(raffle.remaining.length);
     const winner = raffle.remaining[selectedIndex];
@@ -277,14 +210,12 @@ function GomplastLuckyDraw() {
       return;
     }
 
-    const duration = reducedMotion ? 250 : 7224;
+    const duration = reducedMotion ? 250 : 7200;
     const fullTurns = reducedMotion ? 0 : 6 + getRandomIndex(3);
     const target = getSpinTarget(rotation, selectedIndex, raffle.remaining.length, fullTurns);
-    stopSound("countdown");
     setIsSpinning(true);
     setSpinDuration(duration);
     setRotation(target);
-    playSound("spin");
 
     spinTimer.current = window.setTimeout(() => {
       setRaffle((previous) => applyWinner(previous, winner));
@@ -292,8 +223,6 @@ function GomplastLuckyDraw() {
       setIsSpinning(false);
       spinLock.current = false;
       spinTimer.current = null;
-      stopSound("spin");
-      playWinSound();
     }, duration);
   }
 
@@ -302,22 +231,20 @@ function GomplastLuckyDraw() {
 
     spinLock.current = true;
     setCountdown(3);
-    playSound("countdown");
 
-    // The uploaded countdown track is 8.064s long. Advance the visual
-    // 3-2-1 in three equal 2.688s beats so it stays aligned with the track.
-    const beatDuration = 2688;
-    countdownTimer.current = window.setTimeout(() => {
-      setCountdown(2);
-      countdownTimer.current = window.setTimeout(() => {
-        setCountdown(1);
-        countdownTimer.current = window.setTimeout(() => {
-          setCountdown(null);
-          countdownTimer.current = null;
-          startWheelSpin();
-        }, beatDuration);
-      }, beatDuration);
-    }, beatDuration);
+    let count = 3;
+    const tick = () => {
+      count -= 1;
+      if (count > 0) {
+        setCountdown(count);
+        countdownTimer.current = window.setTimeout(tick, 850);
+      } else {
+        setCountdown(null);
+        countdownTimer.current = null;
+        startWheelSpin();
+      }
+    };
+    countdownTimer.current = window.setTimeout(tick, 850);
   }
 
   function handleReset() {
@@ -371,8 +298,6 @@ function GomplastLuckyDraw() {
           spinDuration={spinDuration}
           isFullscreen={isFullscreen}
           countdown={countdown}
-          soundEnabled={soundEnabled}
-          onToggleSound={toggleSound}
           onSpin={handleSpin}
           onEdit={handleEdit}
           onNewRaffle={handleNewRaffle}
