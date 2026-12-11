@@ -7,8 +7,6 @@ import {
   RotateCcw,
   Sparkles,
   Trophy,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 
 import { Brand } from "@/components/Brand";
@@ -24,8 +22,6 @@ interface DrawScreenProps {
   spinDuration: number;
   isFullscreen: boolean;
   countdown: number | null;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
   onSpin: () => void;
   onEdit: () => void;
   onNewRaffle: () => void;
@@ -40,8 +36,6 @@ export function DrawScreen({
   spinDuration,
   isFullscreen,
   countdown,
-  soundEnabled,
-  onToggleSound,
   onSpin,
   onEdit,
   onNewRaffle,
@@ -56,16 +50,6 @@ export function DrawScreen({
         <Brand />
         <h1>{EVENT_TITLE}</h1>
         <div className="header-actions">
-          <EventButton
-            className="sound-toggle"
-            variant="ghost"
-            size="small"
-            onClick={onToggleSound}
-            aria-label={soundEnabled ? "Silenciar sonidos" : "Activar sonidos"}
-            title={soundEnabled ? "Silenciar sonidos" : "Activar sonidos"}
-          >
-            {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-          </EventButton>
           <EventButton variant="ghost" size="small" onClick={onFullscreen}>
             {isFullscreen ? <Minimize size={17} /> : <Expand size={17} />}
             <span>Pantalla completa</span>
