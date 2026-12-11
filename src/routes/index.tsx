@@ -277,7 +277,7 @@ function GomplastLuckyDraw() {
       return;
     }
 
-    const duration = reducedMotion ? 250 : 7200;
+    const duration = reducedMotion ? 250 : 7224;
     const fullTurns = reducedMotion ? 0 : 6 + getRandomIndex(3);
     const target = getSpinTarget(rotation, selectedIndex, raffle.remaining.length, fullTurns);
     stopSound("countdown");
@@ -304,19 +304,20 @@ function GomplastLuckyDraw() {
     setCountdown(3);
     playSound("countdown");
 
-    let count = 3;
-    const tick = () => {
-      count -= 1;
-      if (count > 0) {
-        setCountdown(count);
-        countdownTimer.current = window.setTimeout(tick, 850);
-      } else {
-        setCountdown(null);
-        startWheelSpin();
-        countdownTimer.current = null;
-      }
-    };
-    countdownTimer.current = window.setTimeout(tick, 850);
+    // The uploaded countdown track is 8.064s long. Advance the visual
+    // 3-2-1 in three equal 2.688s beats so it stays aligned with the track.
+    const beatDuration = 2688;
+    countdownTimer.current = window.setTimeout(() => {
+      setCountdown(2);
+      countdownTimer.current = window.setTimeout(() => {
+        setCountdown(1);
+        countdownTimer.current = window.setTimeout(() => {
+          setCountdown(null);
+          countdownTimer.current = null;
+          startWheelSpin();
+        }, beatDuration);
+      }, beatDuration);
+    }, beatDuration);
   }
 
   function handleReset() {
